@@ -1,7 +1,7 @@
 import AppLayout from '../../layouts/AppLayout';
 import Badge, { priorityVariant, statusVariant, statusIcon } from '../../components/Badge';
 import { tasks } from '../../data/mockData';
-import { formatDate } from '../../utils/calender';
+import { formatDate, toISO } from '../../utils/calender';
 import { useAuth } from '../../context/AuthContext';
 import styles from './Overview.module.css';
 
@@ -29,16 +29,21 @@ const C = 2 * Math.PI * 50; // donut circumference (r = 50)
 export default function Overview() {
     const { user } = useAuth();
     const firstName = user?.name?.split(' ')[0] || 'there';
-    let offset = 0;
+
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting =
+        hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Good night';
+    const todayLabel = formatDate(toISO(now));
 
     return (
         <AppLayout active="overview" title="Overview" showNotificationDot>
             <section className={styles.header}>
                 <div>
-                    <h1>Good morning, {firstName}!</h1>
+                    <h1>{greeting}, {firstName}!</h1>
                     <p>Here's what's happening with your work today.</p>
                 </div>
-                <span className={styles.dateChip}>Dec 6, 2026</span>
+                <span className={styles.dateChip}>{todayLabel}</span>
             </section>
 
             <section className={styles.stats}>
@@ -93,14 +98,15 @@ export default function Overview() {
                     <div className={styles.donutWrap}>
                         <svg viewBox="0 0 120 120" className={styles.donut} role="img" aria-label="60% completed">
                             <circle cx="60" cy="60" r="50" fill="none" stroke="var(--color-neutral-soft)" strokeWidth="14" />
-                            {donut.map((seg) => {
+                            {donut.map((seg, index) => {
                                 const len = (C * seg.pct) / 100;
-                                const el = (
+                                const offset = donut
+                                    .slice(0, index)
+                                    .reduce((sum, item) => sum + (C * item.pct) / 100, 0);
+                                return (
                                     <circle key={seg.label} cx="60" cy="60" r="50" fill="none" stroke={seg.color} strokeWidth="14"
                                         strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset} transform="rotate(-90 60 60)" />
                                 );
-                                offset += len;
-                                return el;
                             })}
                         </svg>
                         <div className={styles.donutCenter}>
@@ -128,17 +134,33 @@ export default function Overview() {
                     </div>
                     <a href="/my-tasks" className={styles.link}>View All Tasks</a>
                 </div>
-                <div className={styles.deadlineGrid}>
-                    {deadlines.map((d) => (
-                        <article key={d.id} className={styles.deadline}>
-                            <div className={styles.deadlineTop}>
-                                <Badge variant={priorityVariant[d.priority]}>{d.priority}</Badge>
-                                <span className={d.urgent ? styles.urgent : styles.muted}>{d.dueLabel}</span>
-                            </div>
-                            <h3>{d.title}</h3>
-                            <p>{d.project}</p>
-                        </article>
-                    ))}
+                <div className={styles.tableWrap}>
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Project</th>
+                                <th>Priority</th>
+                                <th>Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {deadlines.map((d) => (
+                                <tr key={d.id}>
+                                    <td className={styles.taskTitle}>{d.title}</td>
+                                    <td className={styles.projectName}>{d.project}</td>
+                                    <td>
+                                        <Badge variant={priorityVariant[d.priority]}>{d.priority}</Badge>
+                                    </td>
+                                    <td>
+                                        <span className={d.urgent ? styles.urgent : styles.muted}>
+                                            {d.dueLabel}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </section>
         </AppLayout>

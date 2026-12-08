@@ -1,0 +1,241 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text);
+    resize: vertical;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.grid2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+@media (min-width: 576px) {
+    .grid2 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fieldset legend {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 0;
+}
+
+.radioRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.radio input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.memberHint {
+    margin: -2px 0 10px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.memberSelect {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.memberTrigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 14px;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.memberTrigger:hover {
+    border-color: var(--color-primary);
+}
+
+.memberTrigger:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.memberTriggerText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chevron {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+}
+
+.chipList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.chipRemove {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.chipRemove:hover {
+    background: rgba(37, 99, 235, 0.15);
+}
+
+.memberDropdown {
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08);
+}
+
+.memberNote {
+    padding: 10px 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.userList {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    margin: 10px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.userList li + li {
+    border-top: 1px solid var(--color-border);
+}
+
+.userOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+}
+
+.userOption:hover {
+    background: var(--color-neutral-soft);
+}
+
+.userOption input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.userAvatar {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.userText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.userText strong {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.userText small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}

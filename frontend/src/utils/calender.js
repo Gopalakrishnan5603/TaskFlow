@@ -10,6 +10,12 @@ export const toISO = (date) => {
 export const formatDate = (iso) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
+// API timestamps are full ISO strings; reuse formatDate with just the date part.
+export const formatApiDate = (value) => {
+    if (!value) return '';
+    return formatDate(String(value).slice(0, 10));
+};
+
 export const monthLabel = (date) =>
     date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 

@@ -1,21 +1,40 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+    FiBell,
+    FiCalendar,
+    FiCheck,
+    FiCheckCircle,
+    FiCheckSquare,
+    FiChevronDown,
+    FiFolder,
+    FiGrid,
+    FiHelpCircle,
+    FiLogOut,
+    FiMenu,
+    FiPlus,
+    FiSearch,
+    FiSettings,
+    FiUser,
+    FiZap,
+} from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
+import { ProjectsProvider, useProjects } from '../context/ProjectsContext';
 import styles from './AppLayout.module.css';
 
 // Lets pages keep their <AppLayout> wrapper: when nested inside the layout, it just renders children.
 const InsideLayout = createContext(false);
 
 const mainMenu = [
-    { to: '/overview', label: 'Overview', icon: '▦' },
-    { to: '/my-tasks', label: 'My Tasks', icon: '☑' },
-    { to: '/projects', label: 'Projects', icon: '▭' },
-    { to: '/calendar', label: 'Calendar', icon: '▤' },
+    { to: '/overview', label: 'Overview', icon: FiGrid },
+    { to: '/my-tasks', label: 'My Tasks', icon: FiCheckSquare },
+    { to: '/projects', label: 'Projects', icon: FiFolder },
+    { to: '/calendar', label: 'Calendar', icon: FiCalendar },
 ];
 
 const workspaceMenu = [
-    { to: '/projects', label: 'Active Projects', icon: '⚡', count: 5 },
-    { to: '/projects/completed', label: 'Completed Projects', icon: '✓', count: 2 },
+    { to: '/projects', label: 'Active Projects', icon: FiZap },
+    { to: '/projects/completed', label: 'Completed Projects', icon: FiCheckCircle },
 ];
 
 // Header title per route prefix
@@ -30,6 +49,7 @@ const titles = [
 ];
 
 function Shell() {
+    const { projects } = useProjects();
     const [menuOpen, setMenuOpen] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
@@ -43,6 +63,13 @@ function Shell() {
     const displayName = user?.name || 'User';
     const displayEmail = user?.email || '';
     const initials = user?.initials || (displayName.slice(0, 1).toUpperCase() || 'U');
+
+    const completedCount = projects.filter((project) => project.status === 'Completed').length;
+    const activeCount = projects.length - completedCount;
+    const workspaceCounts = {
+        '/projects': activeCount,
+        '/projects/completed': completedCount,
+    };
 
     // Close the header profile dropdown when clicking outside it.
     useEffect(() => {
@@ -75,38 +102,38 @@ function Shell() {
         <div className={styles.shell}>
             <aside className={`${styles.sidebar} ${menuOpen ? styles.open : ''}`}>
                 <NavLink to="/overview" className={styles.brand}>
-                    <span className={styles.logo}>✓</span>TaskFlow
+                    <span className={styles.logo}><FiCheck aria-hidden="true" /></span>TaskFlow
                 </NavLink>
 
                 <button type="button" className={styles.workspace}>
                     <span className={styles.wsAvatar}>{initials.slice(0, 1)}</span>
                     <span className={styles.wsName}>{displayName.split(' ')[0]}'s Workspace</span>
-                    <span className={styles.chev}>⇅</span>
+                    <span className={styles.chev}><FiChevronDown aria-hidden="true" /></span>
                 </button>
 
                 <nav className={styles.nav} onClick={() => setMenuOpen(false)}>
                     <p className={styles.sectionLabel}>Main Menu</p>
-                    {mainMenu.map((item) => (
-                        <NavLink key={item.label} to={item.to} className={navClass}>
-                            <span className={styles.icon}>{item.icon}</span>{item.label}
+                    {mainMenu.map(({ to, label, icon: Icon }) => (
+                        <NavLink key={label} to={to} className={navClass}>
+                            <span className={styles.icon}><Icon aria-hidden="true" /></span>{label}
                         </NavLink>
                     ))}
 
                     <p className={styles.sectionLabel}>Workspace</p>
-                    {workspaceMenu.map((item) => (
-                        <NavLink key={item.label} to={item.to} className={navClass}>
-                            <span className={styles.icon}>{item.icon}</span>{item.label}
-                            <span className={styles.count}>{item.count}</span>
+                    {workspaceMenu.map(({ to, label, icon: Icon }) => (
+                        <NavLink key={label} to={to} className={navClass} end={to === '/projects'}>
+                            <span className={styles.icon}><Icon aria-hidden="true" /></span>{label}
+                            <span className={styles.count}>{workspaceCounts[to] ?? 0}</span>
                         </NavLink>
                     ))}
                 </nav>
 
                 <div className={styles.footer}>
                     <NavLink to="/settings" className={navClass}>
-                        <span className={styles.icon}>⚙</span>Settings
+                        <span className={styles.icon}><FiSettings aria-hidden="true" /></span>Settings
                     </NavLink>
                     <a href="/help" className={styles.navItem}>
-                        <span className={styles.icon}>?</span>Help &amp; Support
+                        <span className={styles.icon}><FiHelpCircle aria-hidden="true" /></span>Help &amp; Support
                     </a>
                     
                 </div>
@@ -116,18 +143,18 @@ function Shell() {
 
             <header className={styles.topbar}>
                 <div className={styles.topLeft}>
-                    <button type="button" className={styles.menuBtn} onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu">☰</button>
+                    <button type="button" className={styles.menuBtn} onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu"><FiMenu aria-hidden="true" /></button>
                     <div className={styles.title}>{title}</div>
                 </div>
                 <div className={styles.topRight}>
                     <label className={styles.search}>
-                        <span>⌕</span>
+                        <FiSearch aria-hidden="true" />
                         <input type="search" placeholder="Search tasks, projects..." />
                     </label>
                     <NavLink to="/notifications" className={styles.bell} aria-label="Notifications">
-                        🔔<span className={styles.dot} />
+                        <FiBell aria-hidden="true" /><span className={styles.dot} />
                     </NavLink>
-                    <NavLink to="/tasks/new" className={styles.createBtn}>+<span>Create New Task</span></NavLink>
+                    <NavLink to="/tasks/new" className={styles.createBtn}><FiPlus aria-hidden="true" /><span>Create New Task</span></NavLink>
                     <div className={styles.profileMenuWrap} ref={profileRef}>
                         <button
                             type="button"
@@ -156,7 +183,7 @@ function Shell() {
                                     role="menuitem"
                                     onClick={() => setProfileOpen(false)}
                                 >
-                                    <span className={styles.profileDropdownIcon}>👤</span>
+                                    <span className={styles.profileDropdownIcon}><FiUser aria-hidden="true" /></span>
                                     <span>Profile</span>
                                 </NavLink>
                                 <button
@@ -165,7 +192,7 @@ function Shell() {
                                     role="menuitem"
                                     onClick={handleLogoutClick}
                                 >
-                                    <span className={styles.profileDropdownIcon}>⇥</span>
+                                    <span className={styles.profileDropdownIcon}><FiLogOut aria-hidden="true" /></span>
                                     <span>Logout</span>
                                 </button>
                             </div>
@@ -201,7 +228,9 @@ export default function AppLayout({ children }) {
     if (inside) return children ?? null;
     return (
         <InsideLayout.Provider value={true}>
-            <Shell />
+            <ProjectsProvider>
+                <Shell />
+            </ProjectsProvider>
         </InsideLayout.Provider>
     );
 }

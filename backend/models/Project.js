@@ -20,10 +20,30 @@ const projectSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    // Users the owner has shared the project with.
+    members: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
     status: {
       type: String,
       enum: ['Active', 'Nearly Done', 'Ongoing', 'Completed'],
       default: 'Active',
+    },
+    priority: {
+      type: String,
+      enum: ['Low', 'Medium', 'High'],
+      default: 'Medium',
+    },
+    startDate: {
+      type: Date,
+      default: null,
+    },
+    deadline: {
+      type: Date,
+      default: null,
     },
     // Presentation fields kept from the frontend design.
     tone: {
@@ -49,5 +69,6 @@ const projectSchema = new mongoose.Schema(
 );
 
 projectSchema.index({ owner: 1, status: 1 });
+projectSchema.index({ members: 1 });
 
 module.exports = mongoose.model('Project', projectSchema);

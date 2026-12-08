@@ -278,48 +278,60 @@
     border-radius: 50%;
 }
 
-.deadlineGrid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
+.tableWrap {
     margin-top: 12px;
-}
-
-@media (min-width: 768px) {
-    .deadlineGrid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-.deadline {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px;
+    overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
 }
 
-.deadline h3 {
-    font-size: 15px;
+.table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.table th {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-text-light);
+}
+
+.table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover td {
+    background: var(--color-surface-muted);
+}
+
+.taskTitle {
     font-weight: 500;
+    color: var(--color-text);
 }
 
-.deadline p {
-    font-size: 12px;
+.projectName {
     color: var(--color-text-muted);
-}
-
-.deadlineTop {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
 }
 
 .urgent {
     font-size: 12px;
     font-weight: 500;
+    white-space: nowrap;
     color: var(--color-danger);
 }
 
