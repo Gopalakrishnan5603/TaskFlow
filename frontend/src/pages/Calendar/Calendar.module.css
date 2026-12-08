@@ -1,0 +1,245 @@
+.header {
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    font-size: 24px;
+}
+
+.header p {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+    .header h1 {
+        font-size: 28px;
+    }
+}
+
+.layout {
+    display: grid;
+    gap: 16px;
+}
+
+@media (min-width: 1024px) {
+    .layout {
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+        align-items: start;
+    }
+}
+
+.calendar {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.calHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.calHead h2 {
+    font-size: 16px;
+}
+
+.nav {
+    display: flex;
+    gap: 6px;
+}
+
+.nav button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 16px;
+}
+
+.nav .todayBtn {
+    width: auto;
+    padding: 0 12px;
+    font-size: 13px;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding-bottom: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-top: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border);
+}
+
+.cell {
+    min-height: 56px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    border: 0;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 13px;
+    color: var(--color-text);
+    text-align: left;
+}
+
+.outside {
+    background: var(--color-surface-muted);
+    color: var(--color-text-light);
+}
+
+.selected {
+    background: var(--color-primary-soft);
+}
+
+.day {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.today {
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.high {
+    background: var(--color-danger);
+}
+
+.medium {
+    background: var(--color-warning);
+}
+
+.low {
+    background: var(--color-success);
+}
+
+@media (min-width: 1024px) {
+    .cell {
+        min-height: 96px;
+    }
+}
+
+.panel {
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.panelHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.panelHead span {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.panelHead strong {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.addBtn {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 18px;
+}
+
+.taskCard {
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.taskTop {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.taskCard h3 {
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.taskCard p {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.empty {
+    padding: 12px 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}

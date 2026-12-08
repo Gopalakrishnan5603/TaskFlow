@@ -1,0 +1,129 @@
+.page {
+    display: flex;
+    min-height: 100vh;
+    background: var(--color-surface);
+}
+
+.formSide {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.logo {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 18px;
+}
+
+.formBox {
+    flex: 1;
+    width: 100%;
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 32px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.footer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--color-text-light);
+}
+
+.visualSide {
+    display: none;
+}
+
+.pill {
+    align-self: flex-start;
+    margin-bottom: 40px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    color: #e5e7eb;
+}
+
+.visualCard {
+    max-width: 512px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+}
+
+.copy {
+    max-width: 512px;
+    margin-top: 40px;
+    color: #fff;
+}
+
+.copy h2 {
+    margin-bottom: 8px;
+    font-size: 26px;
+}
+
+.copy p {
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+@media (min-width: 768px) {
+    .formSide {
+        padding: 32px 48px;
+    }
+
+    .footer {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+    }
+}
+
+@media (min-width: 1024px) {
+    .formSide {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .visualSide {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        padding: 48px 56px;
+        background: var(--color-dark);
+    }
+}

@@ -1,0 +1,151 @@
+.title {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.subtitle {
+    margin-top: 8px;
+    color: var(--color-text-muted);
+}
+
+.form {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.inputWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.icon {
+    position: absolute;
+    left: 14px;
+    font-size: 14px;
+    color: var(--color-text-light);
+    pointer-events: none;
+}
+
+.field {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-size: 14px;
+    color: var(--color-text);
+    box-shadow: none;
+}
+
+.field:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.select {
+    padding-right: 36px;
+}
+
+.hasIcon {
+    padding-left: 40px;
+}
+
+.hasEye {
+    padding-right: 56px;
+}
+
+.eye {
+    position: absolute;
+    right: 12px;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-primary);
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.error,
+.success {
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+}
+
+.error {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+}
+
+.success {
+    color: var(--color-success);
+    background: var(--color-success-soft);
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.check {
+    margin: 0;
+    font-size: 13px;
+}
+
+.check :global(.form-check-input:checked) {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.link {
+    color: var(--color-primary);
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.submit {
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 500;
+}
+
+.submit:hover {
+    background: var(--color-primary-hover);
+}
+
+.footerText {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}

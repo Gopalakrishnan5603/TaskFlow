@@ -1,0 +1,134 @@
+import { createContext, useContext, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import styles from './AppLayout.module.css';
+
+// Lets pages keep their <AppLayout> wrapper: when nested inside the layout, it just renders children.
+const InsideLayout = createContext(false);
+
+const mainMenu = [
+    { to: '/overview', label: 'Overview', icon: '▦' },
+    { to: '/my-tasks', label: 'My Tasks', icon: '☑' },
+    { to: '/projects', label: 'Projects', icon: '▭' },
+    { to: '/calendar', label: 'Calendar', icon: '▤' },
+];
+
+const workspaceMenu = [
+    { to: '/projects', label: 'Active Projects', icon: '⚡', count: 5 },
+    { to: '/projects/completed', label: 'Completed Projects', icon: '✓', count: 2 },
+];
+
+// Header title per route prefix
+const titles = [
+    ['/overview', 'Overview'],
+    ['/my-tasks', 'My Tasks'],
+    ['/tasks', 'My Tasks'],
+    ['/projects', 'Projects'],
+    ['/calendar', 'Calendar'],
+    ['/notifications', 'Notifications'],
+    ['/settings', 'Settings'],
+];
+
+function Shell() {
+    const [menuOpen, setMenuOpen] = useState(false);
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
+    const { user, logout } = useAuth();
+    const title = titles.find(([path]) => pathname.startsWith(path))?.[1] ?? '';
+    const navClass = ({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`;
+
+    const displayName = user?.name || 'User';
+    const displayEmail = user?.email || '';
+    const initials = user?.initials || (displayName.slice(0, 1).toUpperCase() || 'U');
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login', { replace: true });
+    };
+
+    return (
+        <div className={styles.shell}>
+            <aside className={`${styles.sidebar} ${menuOpen ? styles.open : ''}`}>
+                <NavLink to="/overview" className={styles.brand}>
+                    <span className={styles.logo}>✓</span>TaskFlow
+                </NavLink>
+
+                <button type="button" className={styles.workspace}>
+                    <span className={styles.wsAvatar}>{initials.slice(0, 1)}</span>
+                    <span className={styles.wsName}>{displayName.split(' ')[0]}'s Workspace</span>
+                    <span className={styles.chev}>⇅</span>
+                </button>
+
+                <nav className={styles.nav} onClick={() => setMenuOpen(false)}>
+                    <p className={styles.sectionLabel}>Main Menu</p>
+                    {mainMenu.map((item) => (
+                        <NavLink key={item.label} to={item.to} className={navClass}>
+                            <span className={styles.icon}>{item.icon}</span>{item.label}
+                        </NavLink>
+                    ))}
+
+                    <p className={styles.sectionLabel}>Workspace</p>
+                    {workspaceMenu.map((item) => (
+                        <NavLink key={item.label} to={item.to} className={navClass}>
+                            <span className={styles.icon}>{item.icon}</span>{item.label}
+                            <span className={styles.count}>{item.count}</span>
+                        </NavLink>
+                    ))}
+                </nav>
+
+                <div className={styles.footer}>
+                    <NavLink to="/settings" className={navClass}>
+                        <span className={styles.icon}>⚙</span>Settings
+                    </NavLink>
+                    <a href="/help" className={styles.navItem}>
+                        <span className={styles.icon}>?</span>Help &amp; Support
+                    </a>
+                    <div className={styles.user}>
+                        <div className={styles.avatar}>{initials}</div>
+                        <div className={styles.userInfo}>
+                            <strong>{displayName}</strong>
+                            <span>{displayEmail}</span>
+                        </div>
+                        <button type="button" className={styles.logout} aria-label="Log out" onClick={handleLogout} title="Log out">⇥</button>
+                    </div>
+                </div>
+            </aside>
+
+            {menuOpen && <div className={styles.overlay} onClick={() => setMenuOpen(false)} />}
+
+            <header className={styles.topbar}>
+                <div className={styles.topLeft}>
+                    <button type="button" className={styles.menuBtn} onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu">☰</button>
+                    <div className={styles.title}>{title}</div>
+                </div>
+                <div className={styles.topRight}>
+                    <label className={styles.search}>
+                        <span>⌕</span>
+                        <input type="search" placeholder="Search tasks, projects..." />
+                    </label>
+                    <NavLink to="/notifications" className={styles.bell} aria-label="Notifications">
+                        🔔<span className={styles.dot} />
+                    </NavLink>
+                    <NavLink to="/tasks/new" className={styles.createBtn}>+<span>Create New Task</span></NavLink>
+                    <div className={styles.avatarSm} title={displayName}>{initials}</div>
+                </div>
+            </header>
+
+            <main className={styles.main}>
+                <div className={styles.content}>
+                    <Outlet />
+                </div>
+            </main>
+        </div>
+    );
+}
+
+export default function AppLayout({ children }) {
+    const inside = useContext(InsideLayout);
+    if (inside) return children ?? null;
+    return (
+        <InsideLayout.Provider value={true}>
+            <Shell />
+        </InsideLayout.Provider>
+    );
+}
