@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import styles from './AppLayout.module.css';
@@ -31,6 +31,9 @@ const titles = [
 
 function Shell() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+    const [profileOpen, setProfileOpen] = useState(false);
+    const profileRef = useRef(null);
     const { pathname } = useLocation();
     const navigate = useNavigate();
     const { user, logout } = useAuth();
@@ -41,9 +44,31 @@ function Shell() {
     const displayEmail = user?.email || '';
     const initials = user?.initials || (displayName.slice(0, 1).toUpperCase() || 'U');
 
-    const handleLogout = () => {
+    // Close the header profile dropdown when clicking outside it.
+    useEffect(() => {
+        if (!profileOpen) return undefined;
+        const handleClickOutside = (event) => {
+            if (profileRef.current && !profileRef.current.contains(event.target)) {
+                setProfileOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [profileOpen]);
+
+    const handleLogoutClick = () => {
+        setProfileOpen(false);
+        setShowLogoutConfirm(true);
+    };
+
+    const handleLogoutConfirm = () => {
+        setShowLogoutConfirm(false);
         logout();
         navigate('/login', { replace: true });
+    };
+
+    const handleLogoutCancel = () => {
+        setShowLogoutConfirm(false);
     };
 
     return (
@@ -83,14 +108,7 @@ function Shell() {
                     <a href="/help" className={styles.navItem}>
                         <span className={styles.icon}>?</span>Help &amp; Support
                     </a>
-                    <div className={styles.user}>
-                        <div className={styles.avatar}>{initials}</div>
-                        <div className={styles.userInfo}>
-                            <strong>{displayName}</strong>
-                            <span>{displayEmail}</span>
-                        </div>
-                        <button type="button" className={styles.logout} aria-label="Log out" onClick={handleLogout} title="Log out">⇥</button>
-                    </div>
+                    
                 </div>
             </aside>
 
@@ -110,7 +128,49 @@ function Shell() {
                         🔔<span className={styles.dot} />
                     </NavLink>
                     <NavLink to="/tasks/new" className={styles.createBtn}>+<span>Create New Task</span></NavLink>
-                    <div className={styles.avatarSm} title={displayName}>{initials}</div>
+                    <div className={styles.profileMenuWrap} ref={profileRef}>
+                        <button
+                            type="button"
+                            className={styles.avatarSm}
+                            title={displayName}
+                            aria-label="Open profile menu"
+                            aria-haspopup="menu"
+                            aria-expanded={profileOpen}
+                            onClick={() => setProfileOpen((o) => !o)}
+                        >
+                            {initials}
+                        </button>
+                        {profileOpen && (
+                            <div className={styles.profileDropdown} role="menu" aria-label="Profile menu">
+                                <div className={styles.profileDropdownHeader}>
+                                    <div className={styles.profileDropdownAvatar}>{initials}</div>
+                                    <div className={styles.profileDropdownInfo}>
+                                        <strong>{displayName}</strong>
+                                        <span>{displayEmail}</span>
+                                    </div>
+                                </div>
+                                <div className={styles.profileDropdownDivider} />
+                                <NavLink
+                                    to="/settings"
+                                    className={styles.profileDropdownItem}
+                                    role="menuitem"
+                                    onClick={() => setProfileOpen(false)}
+                                >
+                                    <span className={styles.profileDropdownIcon}>👤</span>
+                                    <span>Profile</span>
+                                </NavLink>
+                                <button
+                                    type="button"
+                                    className={`${styles.profileDropdownItem} ${styles.profileDropdownLogout}`}
+                                    role="menuitem"
+                                    onClick={handleLogoutClick}
+                                >
+                                    <span className={styles.profileDropdownIcon}>⇥</span>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </header>
 
@@ -119,6 +179,19 @@ function Shell() {
                     <Outlet />
                 </div>
             </main>
+
+            {showLogoutConfirm && (
+                <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="logout-dialog-title" onClick={handleLogoutCancel}>
+                    <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+                        <h2 id="logout-dialog-title" className={styles.modalTitle}>Log out</h2>
+                        <p className={styles.modalMessage}>Are you sure u want to logout?</p>
+                        <div className={styles.modalActions}>
+                            <button type="button" className={styles.modalBtnSecondary} onClick={handleLogoutCancel}>No</button>
+                            <button type="button" className={styles.modalBtnPrimary} onClick={handleLogoutConfirm}>Yes</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
