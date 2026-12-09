@@ -26,6 +26,13 @@ const taskSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    // The user the task is assigned to. Must have access to the project.
+    assignee: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
     priority: {
       type: String,
       enum: ['High', 'Medium', 'Low'],
@@ -60,5 +67,7 @@ const taskSchema = new mongoose.Schema(
 taskSchema.index({ owner: 1, status: 1 });
 taskSchema.index({ owner: 1, dueDate: 1 });
 taskSchema.index({ project: 1, status: 1 });
+taskSchema.index({ assignee: 1, status: 1 });
+taskSchema.index({ assignee: 1, dueDate: 1 });
 
 module.exports = mongoose.model('Task', taskSchema);

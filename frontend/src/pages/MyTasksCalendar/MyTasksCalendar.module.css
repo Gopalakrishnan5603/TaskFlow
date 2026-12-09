@@ -125,10 +125,14 @@
     display: block;
     overflow: hidden;
     padding: 2px 6px;
+    border: 0;
     border-radius: 4px;
+    font: inherit;
     font-size: 11px;
+    text-align: left;
     white-space: nowrap;
     text-overflow: ellipsis;
+    cursor: pointer;
 }
 
 .high {

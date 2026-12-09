@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import { FiArrowLeft, FiKey, FiMail } from 'react-icons/fi';
 import AuthLayout from '../../layouts/AuthLayout';
 import { apiPost } from '../../utils/api';
 import { useToast } from '../../context/ToastContext';
@@ -11,7 +12,7 @@ function RecoveryCard() {
     return (
         <div>
             <div className={styles.cardHeader}>
-                <div className={styles.cardIcon}>◈</div>
+                <div className={styles.cardIcon}><FiKey aria-hidden="true" /></div>
                 <div className={styles.cardTitle}>
                     <strong>Fast, secure password reset</strong>
                     <span>Single-use recovery link expires in 30 minutes</span>
@@ -62,7 +63,7 @@ export default function ForgotPassword() {
 
     return (
         <AuthLayout
-            headerRight={<Link to="/login" className={styles.back}>← Back to Sign In</Link>}
+            headerRight={<Link to="/login" className={styles.back}><FiArrowLeft aria-hidden="true" /> Back to Sign In</Link>}
             visualPill="Account Recovery"
             headline="Back to work in seconds."
             subtext="Need additional help? Reach our support team anytime from your workspace Help & Support menu."
@@ -75,7 +76,7 @@ export default function ForgotPassword() {
                 <Form.Group controlId="resetEmail" className={fs.group}>
                     <Form.Label className={fs.label}>Email Address</Form.Label>
                     <div className={fs.inputWrap}>
-                        <span className={fs.icon}>✉</span>
+                        <span className={fs.icon}><FiMail aria-hidden="true" /></span>
                         <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${fs.field} ${fs.hasIcon}`} required />
                     </div>
                 </Form.Group>

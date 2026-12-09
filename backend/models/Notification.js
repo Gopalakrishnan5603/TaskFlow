@@ -2,44 +2,55 @@ const mongoose = require('mongoose');
 
 const notificationSchema = new mongoose.Schema(
   {
-    owner: {
+    // The user who receives this notification.
+    recipient: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
       index: true,
     },
+    // The user whose action created the notification.
+    actor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     type: {
       type: String,
-      enum: ['deadline', 'overdue', 'completed', 'project'],
+      enum: ['task_assigned', 'task_status_changed', 'project_member_added'],
       required: true,
+      index: true,
     },
     title: {
       type: String,
       required: true,
       trim: true,
+      maxlength: 160,
     },
     message: {
       type: String,
       default: '',
       trim: true,
+      maxlength: 500,
     },
-    meta: {
-      type: String,
-      default: '',
-      trim: true,
-    },
-    read: {
-      type: Boolean,
-      default: false,
-    },
-    // Optional references to the related records.
     project: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Project',
+      default: null,
     },
     task: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Task',
+      default: null,
+    },
+    read: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    readAt: {
+      type: Date,
+      default: null,
     },
   },
   {
@@ -54,6 +65,7 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
-notificationSchema.index({ owner: 1, read: 1, createdAt: -1 });
+notificationSchema.index({ recipient: 1, read: 1, createdAt: -1 });
+notificationSchema.index({ recipient: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

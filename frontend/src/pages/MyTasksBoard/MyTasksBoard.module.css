@@ -114,6 +114,15 @@
     gap: 12px;
 }
 
+.emptyCol {
+    padding: 14px;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
 .card {
     padding: 14px;
     border: 1px solid var(--color-border);

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiCheck } from 'react-icons/fi';
 import styles from './AuthLayout.module.css';
 
 export default function AuthLayout({ headerRight, visualPill, headline, subtext, visual, children }) {
@@ -6,7 +7,7 @@ export default function AuthLayout({ headerRight, visualPill, headline, subtext,
         <div className={styles.page}>
             <section className={styles.formSide}>
                 <header className={styles.header}>
-                    <Link to="/login" className={styles.brand}><span className={styles.logo}>✓</span>TaskFlow</Link>
+                    <Link to="/login" className={styles.brand}><span className={styles.logo}><FiCheck aria-hidden="true" /></span>TaskFlow</Link>
                     {headerRight && <div className={styles.headerRight}>{headerRight}</div>}
                 </header>
                 <div className={styles.formBox}>{children}</div>

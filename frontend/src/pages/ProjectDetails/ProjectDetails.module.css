@@ -236,6 +236,109 @@
     color: var(--color-text-muted);
 }
 
+.taskTableCard {
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.taskTableWrap {
+    overflow-x: auto;
+}
+
+.taskTable {
+    width: 100%;
+    min-width: 760px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.colAssignee {
+    width: 150px;
+}
+
+.colPriority {
+    width: 100px;
+}
+
+.colStatus {
+    width: 120px;
+}
+
+.colDue {
+    width: 120px;
+}
+
+.colAction {
+    width: 64px;
+}
+
+.taskTable th {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-text-light);
+}
+
+.taskTable td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.taskTable tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.taskTable tbody tr:hover td {
+    background: var(--color-surface-muted);
+}
+
+.taskTitleCell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.taskMuted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+}
+
+.taskActionCell {
+    width: 64px;
+    text-align: right;
+}
+
+.taskAction {
+    width: 30px;
+    height: 30px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 13px;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.taskAction:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
 .state {
     padding: 40px 0;
     text-align: center;

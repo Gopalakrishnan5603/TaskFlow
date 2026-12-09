@@ -1,12 +1,15 @@
-import { FiEdit2, FiEye, FiTrash2 } from 'react-icons/fi';
+import { FiEdit2, FiEye, FiFolder, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
 import { useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Badge, { priorityVariant, statusVariant } from '../../components/Badge';
 import ProjectFormModal from '../../components/ProjectFormModal';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import Modal from '../../components/Modal';
+import Pagination from '../../components/Pagination';
 import { useAuth } from '../../context/AuthContext';
 import { useProjects } from '../../context/ProjectsContext';
 import { useToast } from '../../context/ToastContext';
+import { usePagination } from '../../hooks/usePagination';
 import { apiDelete } from '../../utils/api';
 import { formatApiDate } from '../../utils/calender';
 import btn from '../../styles/buttons.module.css';
@@ -29,7 +32,9 @@ export default function Projects() {
     const completedOnly = pathname === '/projects/completed';
 
     const [loadError, setLoadError] = useState('');
+    const [search, setSearch] = useState('');
     const [formState, setFormState] = useState({ open: false, project: null });
+    const [detailProject, setDetailProject] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
@@ -46,6 +51,31 @@ export default function Projects() {
         () => (completedOnly ? projects.filter((project) => project.status === 'Completed') : projects),
         [projects, completedOnly]
     );
+
+    const query = search.trim().toLowerCase();
+    const filteredProjects = useMemo(() => {
+        if (!query) return visibleProjects;
+        return visibleProjects.filter((project) =>
+            [project.name, project.description]
+                .filter(Boolean)
+                .some((value) => value.toLowerCase().includes(query))
+        );
+    }, [visibleProjects, query]);
+
+    const {
+        pageItems,
+        page,
+        pageCount,
+        total,
+        pageSize,
+        setPage,
+        reset: resetPage,
+    } = usePagination(filteredProjects);
+
+    const handleSearchChange = (value) => {
+        setSearch(value);
+        resetPage();
+    };
 
     const isOwner = (project) => String(project.owner?._id ?? project.owner) === String(user?._id);
 
@@ -82,9 +112,21 @@ export default function Projects() {
                             : 'Organize your work into projects and track your progress.'}
                     </p>
                 </div>
-                <button type="button" className={`${btn.btn} ${btn.primary}`} onClick={openCreate}>
-                    + Add New Project
-                </button>
+                <div className={styles.headerActions}>
+                    <label className={styles.search}>
+                        <FiSearch aria-hidden="true" />
+                        <input
+                            type="search"
+                            placeholder="Search projects..."
+                            value={search}
+                            onChange={(event) => handleSearchChange(event.target.value)}
+                            aria-label="Search projects"
+                        />
+                    </label>
+                    <button type="button" className={`${btn.btn} ${btn.primary}`} onClick={openCreate}>
+                        <FiPlus aria-hidden="true" /> Add New Project
+                    </button>
+                </div>
             </header>
 
             {loading && <p className={styles.state}>Loading projects…</p>}
@@ -101,7 +143,7 @@ export default function Projects() {
 
             {!loading && !loadError && !error && visibleProjects.length === 0 && (
                 <div className={styles.stateCard}>
-                    <span className={styles.emptyIcon}>▭</span>
+                    <span className={styles.emptyIcon}><FiFolder aria-hidden="true" /></span>
                     <h2>{completedOnly ? 'No completed projects' : 'No projects yet'}</h2>
                     <p>
                         {completedOnly
@@ -116,9 +158,30 @@ export default function Projects() {
                 </div>
             )}
 
-            {!loading && !loadError && !error && visibleProjects.length > 0 && (
+            {!loading && !loadError && !error && visibleProjects.length > 0 && filteredProjects.length === 0 && (
+                <div className={styles.stateCard}>
+                    <span className={styles.emptyIcon}><FiSearch aria-hidden="true" /></span>
+                    <h2>No matching projects</h2>
+                    <p>No projects match “{search.trim()}”. Try a different search.</p>
+                    <button type="button" className={`${btn.btn} ${btn.ghost}`} onClick={() => handleSearchChange('')}>
+                        Clear search
+                    </button>
+                </div>
+            )}
+
+            {!loading && !loadError && !error && filteredProjects.length > 0 && (
                 <div className={styles.tableWrap}>
-                    <table className={styles.table}>
+                    <div className={styles.tableScroll}>
+                        <table className={styles.table}>
+                        <colgroup>
+                            <col />
+                            <col className={styles.colStatus} />
+                            <col className={styles.colDate} />
+                            <col className={styles.colDate} />
+                            <col className={styles.colPriority} />
+                            <col className={styles.colMembers} />
+                            <col className={styles.colActions} />
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>Project Name</th>
@@ -131,7 +194,7 @@ export default function Projects() {
                             </tr>
                         </thead>
                         <tbody>
-                            {visibleProjects.map((project) => {
+                            {pageItems.map((project) => {
                                 const people = [project.owner, ...(project.members || [])].filter(Boolean);
                                 const memberCount = people.length || 1;
 
@@ -173,14 +236,15 @@ export default function Projects() {
                                         </td>
                                         <td>
                                             <div className={styles.actions}>
-                                                <Link
-                                                    to={`/projects/${project._id}`}
+                                                <button
+                                                    type="button"
                                                     className={styles.iconBtn}
                                                     title="View details"
                                                     aria-label={`View ${project.name}`}
+                                                    onClick={() => setDetailProject(project)}
                                                 >
                                                     <FiEye aria-hidden="true" />
-                                                </Link>
+                                                </button>
                                                 {isOwner(project) && (
                                                     <>
                                                         <button
@@ -209,12 +273,102 @@ export default function Projects() {
                                 );
                             })}
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
+                    <Pagination
+                        page={page}
+                        pageCount={pageCount}
+                        total={total}
+                        pageSize={pageSize}
+                        onPageChange={setPage}
+                        itemLabel="projects"
+                    />
                 </div>
             )}
 
             {formState.open && (
                 <ProjectFormModal project={formState.project} onClose={closeForm} onSaved={handleSaved} />
+            )}
+
+            {detailProject && (
+                <Modal
+                    title={detailProject.name}
+                    onClose={() => setDetailProject(null)}
+                    footer={
+                        <>
+                            <button
+                                type="button"
+                                className={`${btn.btn} ${btn.ghost}`}
+                                onClick={() => setDetailProject(null)}
+                            >
+                                Close
+                            </button>
+                            {isOwner(detailProject) && (
+                                <button
+                                    type="button"
+                                    className={`${btn.btn} ${btn.primary}`}
+                                    onClick={() => {
+                                        const project = detailProject;
+                                        setDetailProject(null);
+                                        setFormState({ open: true, project });
+                                    }}
+                                >
+                                    <FiEdit2 aria-hidden="true" /> Edit Project
+                                </button>
+                            )}
+                        </>
+                    }
+                >
+                    <div className={styles.detailGrid}>
+                        <div>
+                            <span className={styles.detailLabel}>Status</span>
+                            <Badge variant={statusVariant[detailProject.status]}>{detailProject.status}</Badge>
+                        </div>
+                        <div>
+                            <span className={styles.detailLabel}>Priority</span>
+                            <Badge variant={priorityVariant[detailProject.priority || 'Medium']}>
+                                {detailProject.priority || 'Medium'}
+                            </Badge>
+                        </div>
+                        <div>
+                            <span className={styles.detailLabel}>Start date</span>
+                            <strong>{formatApiDate(detailProject.startDate) || '—'}</strong>
+                        </div>
+                        <div>
+                            <span className={styles.detailLabel}>End date</span>
+                            <strong>{formatApiDate(detailProject.deadline) || '—'}</strong>
+                        </div>
+                        <div>
+                            <span className={styles.detailLabel}>Owner</span>
+                            <strong>{detailProject.owner?.name || '—'}</strong>
+                        </div>
+                        <div>
+                            <span className={styles.detailLabel}>Created</span>
+                            <strong>{formatApiDate(detailProject.createdAt) || '—'}</strong>
+                        </div>
+                    </div>
+
+                    <p className={styles.detailDescription}>
+                        {detailProject.description || 'No description provided.'}
+                    </p>
+
+                    <div className={styles.detailMembers}>
+                        <span className={styles.detailLabel}>Team members</span>
+                        <div className={styles.detailMemberList}>
+                            {[detailProject.owner, ...(detailProject.members || [])]
+                                .filter(Boolean)
+                                .map((person) => (
+                                    <div key={person._id} className={styles.detailMember}>
+                                        <span className={styles.detailMemberAvatar}>{initialsOf(person)}</span>
+                                        <div className={styles.detailMemberInfo}>
+                                            <strong>{person.name}</strong>
+                                            <small>{person.email || '—'}</small>
+                                        </div>
+                                    </div>
+                                ))}
+                        </div>
+                    </div>
+                </Modal>
             )}
 
             {deleteTarget && (

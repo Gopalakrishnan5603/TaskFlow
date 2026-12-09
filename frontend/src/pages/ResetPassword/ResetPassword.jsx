@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FiArrowLeft, FiLock } from 'react-icons/fi';
 import AuthLayout from '../../layouts/AuthLayout';
 import { apiPost } from '../../utils/api';
 import { useToast } from '../../context/ToastContext';
@@ -10,7 +11,7 @@ function SecureCard() {
     return (
         <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                <span style={{ width: 42, height: 42, borderRadius: 10, display: 'grid', placeItems: 'center', background: '#eef2ff', color: '#4f46e5' }}>🔒</span>
+                <span style={{ width: 42, height: 42, borderRadius: 10, display: 'grid', placeItems: 'center', background: '#eef2ff', color: '#4f46e5' }}><FiLock aria-hidden="true" /></span>
                 <div>
                     <strong>Choose a strong password</strong>
                     <p style={{ color: '#6b7280', fontSize: 13 }}>At least 8 characters and one number.</p>
@@ -69,7 +70,7 @@ export default function ResetPassword() {
 
     return (
         <AuthLayout
-            headerRight={<Link to="/login" className={fs.link}>← Back to Sign In</Link>}
+            headerRight={<Link to="/login" className={fs.link}><FiArrowLeft aria-hidden="true" /> Back to Sign In</Link>}
             visualPill="Account Recovery"
             headline="Back to work in seconds."
             subtext="Set a new password and get straight back to your workspace."

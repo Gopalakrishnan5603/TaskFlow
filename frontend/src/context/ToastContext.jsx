@@ -1,4 +1,11 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  FiAlertCircle,
+  FiAlertTriangle,
+  FiCheckCircle,
+  FiInfo,
+  FiX,
+} from 'react-icons/fi';
 import styles from './Toast.module.css';
 
 const ToastContext = createContext(null);
@@ -11,10 +18,10 @@ const DEFAULT_TITLES = {
 };
 
 const ICONS = {
-  success: '✓',
-  error: '!',
-  info: 'i',
-  warning: '!',
+  success: FiCheckCircle,
+  error: FiAlertCircle,
+  info: FiInfo,
+  warning: FiAlertTriangle,
 };
 
 export function ToastProvider({ children }) {
@@ -45,16 +52,19 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       <div className={styles.stack} aria-live="polite" aria-atomic="true">
-        {toasts.map((t) => (
-          <div key={t.id} className={`${styles.toast} ${styles[t.type] || styles.info}`} role={t.type === 'error' ? 'alert' : 'status'}>
-            <div className={styles.iconWrap} aria-hidden="true">{ICONS[t.type] || ICONS.info}</div>
-            <div className={styles.body}>
-              <p className={styles.title}>{t.title}</p>
-              <p className={styles.message}>{t.message}</p>
+        {toasts.map((t) => {
+          const Icon = ICONS[t.type] || ICONS.info;
+          return (
+            <div key={t.id} className={`${styles.toast} ${styles[t.type] || styles.info}`} role={t.type === 'error' ? 'alert' : 'status'}>
+              <div className={styles.iconWrap} aria-hidden="true"><Icon /></div>
+              <div className={styles.body}>
+                <p className={styles.title}>{t.title}</p>
+                <p className={styles.message}>{t.message}</p>
+              </div>
+              <button type="button" className={styles.close} onClick={() => removeToast(t.id)} aria-label="Dismiss notification"><FiX aria-hidden="true" /></button>
             </div>
-            <button type="button" className={styles.close} onClick={() => removeToast(t.id)} aria-label="Dismiss notification">×</button>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

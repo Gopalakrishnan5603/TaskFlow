@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { FiX } from 'react-icons/fi';
 import styles from './Modal.module.css';
 
 export default function Modal({ title, size = 'md', children, footer, onClose }) {
@@ -26,7 +27,7 @@ export default function Modal({ title, size = 'md', children, footer, onClose })
             <div className={`${styles.modal} ${styles[size] || ''}`} role="dialog" aria-modal="true" aria-label={title}>
                 <header className={styles.header}>
                     <h2>{title}</h2>
-                    <button type="button" className={styles.close} onClick={onClose} aria-label="Close dialog">×</button>
+                    <button type="button" className={styles.close} onClick={onClose} aria-label="Close dialog"><FiX aria-hidden="true" /></button>
                 </header>
                 <div className={styles.body}>{children}</div>
                 {footer && <footer className={styles.footer}>{footer}</footer>}

@@ -14,6 +14,38 @@
     color: var(--color-text-muted);
 }
 
+.headerActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 200px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text-light);
+}
+
+.search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    color: var(--color-text);
+}
+
 @media (min-width: 768px) {
     .header {
         flex-direction: row;
@@ -24,21 +56,55 @@
     .header h1 {
         font-size: 28px;
     }
+
+    .headerActions {
+        flex-wrap: nowrap;
+        width: auto;
+    }
+
+    .search {
+        flex: 0 1 260px;
+    }
 }
 
 .tableWrap {
-    overflow-x: auto;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     box-shadow: var(--shadow-sm);
 }
 
+.tableScroll {
+    overflow-x: auto;
+}
+
 .table {
     width: 100%;
-    min-width: 820px;
+    min-width: 980px;
+    table-layout: fixed;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12px;
+}
+
+.colStatus {
+    width: 110px;
+}
+
+.colDate {
+    width: 120px;
+}
+
+.colPriority {
+    width: 100px;
+}
+
+.colMembers {
+    width: 180px;
+}
+
+.colActions {
+    width: 140px;
 }
 
 .table th {
@@ -75,14 +141,15 @@
 .projectCell {
     display: flex;
     align-items: center;
-    min-width: 140px;
+    min-width: 0;
 }
 
 .projectName {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -95,6 +162,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
 }
 
 .avatarStack {
@@ -124,6 +192,8 @@
 }
 
 .memberLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 12px;
     color: var(--color-text-muted);
@@ -198,4 +268,97 @@
     background: var(--color-primary-soft);
     color: var(--color-primary);
     font-size: 22px;
+}
+
+.detailGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.detailGrid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.detailLabel {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.detailGrid strong {
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.detailDescription {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    white-space: pre-wrap;
+}
+
+.detailMembers {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.detailMemberList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.detailMember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.detailMemberAvatar {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.detailMemberInfo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.detailMemberInfo strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.detailMemberInfo small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-text-muted);
 }

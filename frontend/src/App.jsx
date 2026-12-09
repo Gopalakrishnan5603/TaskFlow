@@ -8,15 +8,13 @@ import Register from './pages/Register/Register';
 import ForgotPassword from './pages/ForgotPassword/ForgotPassword';
 import ResetPassword from './pages/ResetPassword/ResetPassword';
 import Overview from './pages/Overview/Overview';
-import MyTasksList from './pages/MyTasksList/MyTasksList';
-import MyTasksBoard from './pages/MyTasksBoard/MyTasksBoard';
-import MyTasksCalendar from './pages/MyTasksCalendar/MyTasksCalendar';
+import MyTasks from './pages/MyTasks/MyTasks';
 import Calendar from './pages/Calendar/Calendar';
-import EditTaskModal from './pages/EditTaskModal/EditTaskModal';
 import Notifications from './pages/Notifications/Notifications';
 import Projects from './pages/Projects/Projects';
 import ProjectDetails from './pages/ProjectDetails/ProjectDetails';
 import Settings from './pages/Settings/Settings';
+import HelpSupport from './pages/HelpSupport/HelpSupport';
 
 function PublicOnlyRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -39,16 +37,17 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/overview" element={<Overview />} />
-            <Route path="/my-tasks" element={<MyTasksList />} />
-            <Route path="/my-tasks/board" element={<MyTasksBoard />} />
-            <Route path="/my-tasks/calendar" element={<MyTasksCalendar />} />
-            <Route path="/tasks/new" element={<EditTaskModal />} />
+            <Route path="/my-tasks" element={<MyTasks key="my-tasks" />} />
+            <Route path="/my-tasks/board" element={<MyTasks key="my-tasks" />} />
+            <Route path="/my-tasks/calendar" element={<MyTasks key="my-tasks" />} />
+            <Route path="/tasks/new" element={<MyTasks key="create-task" createOnMount />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/completed" element={<Projects />} />
             <Route path="/projects/:id" element={<ProjectDetails />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/help" element={<HelpSupport />} />
           </Route>
         </Route>
 

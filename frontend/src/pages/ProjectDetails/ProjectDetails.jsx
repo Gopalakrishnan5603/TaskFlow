@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FiChevronRight, FiEdit2, FiFolder, FiPlus, FiTrash2 } from 'react-icons/fi';
 import Badge, { priorityVariant, statusVariant } from '../../components/Badge';
 import ProjectFormModal from '../../components/ProjectFormModal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Modal from '../../components/Modal';
+import Pagination from '../../components/Pagination';
+import TaskFormModal from '../../components/TaskFormModal';
 import { useAuth } from '../../context/AuthContext';
 import { useProjects } from '../../context/ProjectsContext';
+import { useTasks } from '../../context/TasksContext';
 import { useToast } from '../../context/ToastContext';
+import { usePagination } from '../../hooks/usePagination';
 import { apiDelete, apiGet, apiPost } from '../../utils/api';
 import { formatApiDate } from '../../utils/calender';
 import fs from '../../styles/forms.module.css';
@@ -28,6 +33,7 @@ export default function ProjectDetails() {
     const { user } = useAuth();
     const { showToast } = useToast();
     const { refresh: refreshProjects } = useProjects();
+    const { refresh: refreshTasks } = useTasks();
 
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -36,6 +42,8 @@ export default function ProjectDetails() {
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [membersOpen, setMembersOpen] = useState(false);
+    const [taskState, setTaskState] = useState({ projectId: null, items: [], loading: true, error: '' });
+    const [taskForm, setTaskForm] = useState({ open: false, task: null });
 
     useEffect(() => {
         let active = true;
@@ -56,7 +64,77 @@ export default function ProjectDetails() {
         };
     }, [id]);
 
+    useEffect(() => {
+        let active = true;
+
+        apiGet(`/projects/${id}/tasks`)
+            .then((res) => {
+                if (active) {
+                    setTaskState({ projectId: id, items: res.data || [], loading: false, error: '' });
+                }
+            })
+            .catch((err) => {
+                if (active) {
+                    setTaskState({
+                        projectId: id,
+                        items: [],
+                        loading: false,
+                        error: err.message || 'Unable to load project tasks.',
+                    });
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [id]);
+
+    const loadProjectTasks = async () => {
+        const res = await apiGet(`/projects/${id}/tasks`);
+        setTaskState({ projectId: id, items: res.data || [], loading: false, error: '' });
+    };
+
+    const tasks = taskState.projectId === id ? taskState.items : [];
+    const tasksLoading = taskState.loading || taskState.projectId !== id;
+    const tasksError = taskState.projectId === id ? taskState.error : '';
+
+    const {
+        pageItems,
+        page,
+        pageCount,
+        total,
+        pageSize,
+        setPage,
+        reset: resetPage,
+    } = usePagination(tasks);
+
     const isOwner = project && String(project.owner?._id ?? project.owner) === String(user?._id);
+
+    const canManageTask = (task) =>
+        Boolean(user) &&
+        (String(task.owner?._id ?? task.owner) === String(user._id) ||
+            String(task.project?.owner?._id ?? task.project?.owner) === String(user._id) ||
+            isOwner);
+
+    const handleTaskSaved = async (saved) => {
+        setTaskForm({ open: false, task: null });
+        resetPage();
+        setTaskState((prev) => {
+            const items = prev.projectId === id ? prev.items : [];
+            const exists = items.some((task) => task._id === saved?._id);
+            return {
+                projectId: id,
+                items: exists
+                    ? items.map((task) => (task._id === saved._id ? saved : task))
+                    : [saved, ...items],
+                loading: false,
+                error: '',
+            };
+        });
+        await loadProjectTasks().catch(() => {});
+        refreshTasks().catch(() => {});
+    };
+
     const allMembers = useMemo(
         () => [project?.owner, ...(project?.members || [])].filter(Boolean),
         [project]
@@ -99,7 +177,7 @@ export default function ProjectDetails() {
         <>
             <nav className={styles.crumbs}>
                 <Link to="/projects">Projects</Link>
-                <span>›</span>
+                <span><FiChevronRight aria-hidden="true" /></span>
                 <strong>{project.name}</strong>
             </nav>
 
@@ -107,7 +185,7 @@ export default function ProjectDetails() {
                 <div className={styles.heroTop}>
                     <div className={styles.heroInfo}>
                         <span className={`${styles.icon} ${styles[project.tone] || styles.primary}`}>
-                            {project.icon || '▭'}
+                            <FiFolder aria-hidden="true" />
                         </span>
                         <div>
                             <div className={styles.nameRow}>
@@ -125,14 +203,14 @@ export default function ProjectDetails() {
                                 className={`${btn.btn} ${btn.ghost}`}
                                 onClick={() => setEditing(true)}
                             >
-                                ✎ Edit Project
+                                <FiEdit2 aria-hidden="true" /> Edit Project
                             </button>
                             <button
                                 type="button"
                                 className={`${btn.btn} ${btn.dangerGhost}`}
                                 onClick={() => setConfirmDelete(true)}
                             >
-                                Delete
+                                <FiTrash2 aria-hidden="true" /> Delete
                             </button>
                         </div>
                     )}
@@ -198,11 +276,104 @@ export default function ProjectDetails() {
                 </ul>
             </section>
 
+            <section className={styles.card}>
+                <div className={styles.cardHead}>
+                    <div>
+                        <h2>Tasks</h2>
+                        <span className={styles.cardSub}>Tasks created inside this project.</span>
+                    </div>
+                    <button
+                        type="button"
+                        className={`${btn.btn} ${btn.primary} ${btn.small}`}
+                        onClick={() => setTaskForm({ open: true, task: null })}
+                    >
+                        <FiPlus aria-hidden="true" /> Add Task
+                    </button>
+                </div>
+
+                {tasksLoading && <p className={styles.muted}>Loading tasks…</p>}
+                {!tasksLoading && tasksError && <p className={styles.muted}>{tasksError}</p>}
+                {!tasksLoading && !tasksError && tasks.length === 0 && (
+                    <p className={styles.muted}>No tasks yet. Add the first task for this project.</p>
+                )}
+                {!tasksLoading && !tasksError && tasks.length > 0 && (
+                    <div className={styles.taskTableCard}>
+                        <div className={styles.taskTableWrap}>
+                        <table className={styles.taskTable}>
+                            <colgroup>
+                                <col />
+                                <col className={styles.colAssignee} />
+                                <col className={styles.colPriority} />
+                                <col className={styles.colStatus} />
+                                <col className={styles.colDue} />
+                                <col className={styles.colAction} />
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Assignee</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th aria-label="Actions" />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {pageItems.map((task) => (
+                                    <tr key={task._id}>
+                                        <td className={styles.taskTitleCell}>{task.title}</td>
+                                        <td className={styles.taskMuted}>{task.assignee?.name || 'Unassigned'}</td>
+                                        <td>
+                                            <Badge variant={priorityVariant[task.priority]}>{task.priority}</Badge>
+                                        </td>
+                                        <td>
+                                            <Badge variant={statusVariant[task.status]}>{task.status}</Badge>
+                                        </td>
+                                        <td className={styles.taskMuted}>{formatApiDate(task.dueDate) || '—'}</td>
+                                        <td className={styles.taskActionCell}>
+                                            {canManageTask(task) && (
+                                                <button
+                                                    type="button"
+                                                    className={styles.taskAction}
+                                                    aria-label={`Edit ${task.title}`}
+                                                    title="Edit task"
+                                                    onClick={() => setTaskForm({ open: true, task })}
+                                                >
+                                                    <FiEdit2 aria-hidden="true" />
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        </div>
+                        <Pagination
+                            page={page}
+                            pageCount={pageCount}
+                            total={total}
+                            pageSize={pageSize}
+                            onPageChange={setPage}
+                            itemLabel="tasks"
+                        />
+                    </div>
+                )}
+            </section>
+
             {editing && (
                 <ProjectFormModal
                     project={project}
                     onClose={() => setEditing(false)}
                     onSaved={handleSaved}
+                />
+            )}
+
+            {taskForm.open && (
+                <TaskFormModal
+                    task={taskForm.task}
+                    defaultProjectId={project._id}
+                    onClose={() => setTaskForm({ open: false, task: null })}
+                    onSaved={handleTaskSaved}
                 />
             )}
 

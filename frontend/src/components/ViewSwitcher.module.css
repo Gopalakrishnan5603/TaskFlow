@@ -12,10 +12,19 @@
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
+    border: 0;
     border-radius: var(--radius-sm);
+    background: transparent;
+    font: inherit;
     font-size: 13px;
     font-weight: 500;
     color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.item:hover {
+    background: var(--color-neutral-soft);
+    color: var(--color-text);
 }
 
 .item.active {

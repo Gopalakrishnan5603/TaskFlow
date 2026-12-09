@@ -3,6 +3,7 @@ const Project = require('../models/Project');
 const Task = require('../models/Task');
 const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
+const { notifyUsers } = require('../utils/notify');
 
 // Fields safe to expose for related users.
 const USER_PUBLIC_FIELDS = 'name email';
@@ -54,6 +55,17 @@ const assertDateRange = (startDate, deadline, res) => {
   }
 };
 
+// Notifies the members who were newly added to a project.
+const notifyMembersAdded = async (project, memberIds, actor) => {
+  await notifyUsers(memberIds, {
+    actor: actor._id,
+    type: 'project_member_added',
+    title: 'Added to a project',
+    message: `${actor.name} added you to "${project.name}".`,
+    project: project._id,
+  });
+};
+
 // Loads a project the requester can see, or responds 404.
 const findAccessibleProject = async (id, userId) => {
   const project = await Project.findById(id);
@@ -94,6 +106,10 @@ const createProject = asyncHandler(async (req, res) => {
   });
 
   const populated = await populateProject(Project.findById(project._id));
+
+  if (memberIds.length) {
+    await notifyMembersAdded(project, memberIds, req.user);
+  }
 
   res.status(201).json({ success: true, data: populated });
 });
@@ -155,15 +171,21 @@ const updateProject = asyncHandler(async (req, res) => {
 
   assertDateRange(project.startDate, project.deadline, res);
 
+  let addedMemberIds = [];
   if (req.body.members !== undefined) {
+    const previousMembers = new Set(project.members.map((member) => idOf(member)));
     const memberIds = parseMemberIds(req.body.members).filter(
       (id) => id !== idOf(project.owner)
     );
     await validateMemberIds(memberIds, res);
     project.members = memberIds;
+    addedMemberIds = memberIds.filter((id) => !previousMembers.has(String(id)));
   }
 
   await project.save();
+  if (addedMemberIds.length) {
+    await notifyMembersAdded(project, addedMemberIds, req.user);
+  }
   const populated = await populateProject(Project.findById(project._id));
 
   res.json({ success: true, data: populated });
@@ -219,12 +241,19 @@ const addProjectMembers = asyncHandler(async (req, res) => {
 
   await validateMemberIds(memberIds, res);
 
+  const previousMembers = new Set(project.members.map((member) => idOf(member)));
+
   // $addToSet ignores members who are already on the project.
   await Project.findByIdAndUpdate(
     project._id,
     { $addToSet: { members: { $each: memberIds } } },
     { new: true, runValidators: true }
   );
+
+  const addedMemberIds = memberIds.filter((id) => !previousMembers.has(String(id)));
+  if (addedMemberIds.length) {
+    await notifyMembersAdded(project, addedMemberIds, req.user);
+  }
 
   const populated = await populateProject(Project.findById(project._id));
 

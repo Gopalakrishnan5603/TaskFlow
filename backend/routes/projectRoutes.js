@@ -7,6 +7,7 @@ const {
   deleteProject,
   addProjectMembers,
 } = require('../controllers/projectController');
+const { createTask, getProjectTasks } = require('../controllers/taskController');
 const protect = require('../middleware/auth');
 
 const router = express.Router();
@@ -20,5 +21,7 @@ router.get('/:id', getProject);
 router.patch('/:id', updateProject);
 router.delete('/:id', deleteProject);
 router.post('/:id/members', addProjectMembers);
+router.get('/:id/tasks', getProjectTasks);
+router.post('/:id/tasks', createTask);
 
 module.exports = router;

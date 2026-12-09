@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
+import { FiLock, FiMail, FiRepeat, FiTrendingUp } from 'react-icons/fi';
 import AuthLayout from '../../layouts/AuthLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -21,7 +22,7 @@ function ProgressCard() {
                     <strong>Project Progress Overview</strong>
                     <span>5 active projects tracked automatically</span>
                 </div>
-                <div className={styles.cardIcon}>▭</div>
+                <div className={styles.cardIcon}><FiTrendingUp aria-hidden="true" /></div>
             </div>
             <div className={styles.stack}>
                 {projectProgress.map((p) => (
@@ -104,7 +105,7 @@ export default function Register() {
                 <Form.Group controlId="regEmail" className={fs.group}>
                     <Form.Label className={fs.label}>Email Address</Form.Label>
                     <div className={fs.inputWrap}>
-                        <span className={fs.icon}>✉</span>
+                        <span className={fs.icon}><FiMail aria-hidden="true" /></span>
                         <Form.Control type="email" name="email" value={form.email} onChange={handleChange} placeholder="alex@taskflow.io" className={`${fs.field} ${fs.hasIcon}`} required />
                     </div>
                 </Form.Group>
@@ -112,7 +113,7 @@ export default function Register() {
                 <Form.Group controlId="regPassword" className={fs.group}>
                     <Form.Label className={fs.label}>Password</Form.Label>
                     <div className={fs.inputWrap}>
-                        <span className={fs.icon}>🔒</span>
+                        <span className={fs.icon}><FiLock aria-hidden="true" /></span>
                         <Form.Control type={show.password ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} placeholder="Minimum 8 characters" className={`${fs.field} ${fs.hasIcon} ${fs.hasEye}`} required />
                         <button type="button" className={fs.eye} onClick={() => setShow((s) => ({ ...s, password: !s.password }))}>{show.password ? 'Hide' : 'Show'}</button>
                     </div>
@@ -122,7 +123,7 @@ export default function Register() {
                 <Form.Group controlId="regConfirm" className={fs.group}>
                     <Form.Label className={fs.label}>Confirm Password</Form.Label>
                     <div className={fs.inputWrap}>
-                        <span className={fs.icon}>↺</span>
+                        <span className={fs.icon}><FiRepeat aria-hidden="true" /></span>
                         <Form.Control type={show.confirm ? 'text' : 'password'} name="confirm" value={form.confirm} onChange={handleChange} placeholder="Re-enter your password" className={`${fs.field} ${fs.hasIcon} ${fs.hasEye}`} required />
                         <button type="button" className={fs.eye} onClick={() => setShow((s) => ({ ...s, confirm: !s.confirm }))}>{show.confirm ? 'Hide' : 'Show'}</button>
                     </div>

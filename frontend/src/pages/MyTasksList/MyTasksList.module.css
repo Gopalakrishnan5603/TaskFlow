@@ -83,9 +83,34 @@
 
 .table {
     width: 100%;
-    min-width: 760px;
+    min-width: 1020px;
+    table-layout: fixed;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12px;
+}
+
+.colProject {
+    width: 160px;
+}
+
+.colAssignee {
+    width: 150px;
+}
+
+.colPriority {
+    width: 100px;
+}
+
+.colStatus {
+    width: 120px;
+}
+
+.colDue {
+    width: 120px;
+}
+
+.colActions {
+    width: 140px;
 }
 
 .table th {
@@ -110,11 +135,16 @@
 }
 
 .titleCell {
-    min-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 500;
 }
 
 .muted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-text-muted);
 }
 
@@ -124,11 +154,13 @@
 }
 
 .actionsCol {
-    width: 120px;
+    width: 140px;
+    text-align: right;
 }
 
 .actions {
     display: flex;
+    justify-content: flex-end;
     gap: 6px;
 }
 

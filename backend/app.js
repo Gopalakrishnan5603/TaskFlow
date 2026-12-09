@@ -23,8 +23,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
-// app.use('/api/tasks', require('./routes/taskRoutes'));
-// app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/tasks', require('./routes/taskRoutes'));
+app.use('/api/notifications', require('./routes/notificationRoutes'));
 // app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 // 404 + error handling (must stay last)

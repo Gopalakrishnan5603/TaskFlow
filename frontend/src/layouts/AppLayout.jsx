@@ -12,14 +12,14 @@ import {
     FiHelpCircle,
     FiLogOut,
     FiMenu,
-    FiPlus,
-    FiSearch,
     FiSettings,
     FiUser,
     FiZap,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
+import { NotificationsProvider, useNotifications } from '../context/NotificationsContext';
 import { ProjectsProvider, useProjects } from '../context/ProjectsContext';
+import { TasksProvider } from '../context/TasksContext';
 import styles from './AppLayout.module.css';
 
 // Lets pages keep their <AppLayout> wrapper: when nested inside the layout, it just renders children.
@@ -46,10 +46,12 @@ const titles = [
     ['/calendar', 'Calendar'],
     ['/notifications', 'Notifications'],
     ['/settings', 'Settings'],
+    ['/help', 'Help & Support'],
 ];
 
 function Shell() {
     const { projects } = useProjects();
+    const { unreadCount } = useNotifications();
     const [menuOpen, setMenuOpen] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
@@ -132,9 +134,9 @@ function Shell() {
                     <NavLink to="/settings" className={navClass}>
                         <span className={styles.icon}><FiSettings aria-hidden="true" /></span>Settings
                     </NavLink>
-                    <a href="/help" className={styles.navItem}>
+                    <NavLink to="/help" className={navClass}>
                         <span className={styles.icon}><FiHelpCircle aria-hidden="true" /></span>Help &amp; Support
-                    </a>
+                    </NavLink>
                     
                 </div>
             </aside>
@@ -147,14 +149,14 @@ function Shell() {
                     <div className={styles.title}>{title}</div>
                 </div>
                 <div className={styles.topRight}>
-                    <label className={styles.search}>
-                        <FiSearch aria-hidden="true" />
-                        <input type="search" placeholder="Search tasks, projects..." />
-                    </label>
-                    <NavLink to="/notifications" className={styles.bell} aria-label="Notifications">
-                        <FiBell aria-hidden="true" /><span className={styles.dot} />
+                    <NavLink
+                        to="/notifications"
+                        className={styles.bell}
+                        aria-label={unreadCount ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+                    >
+                        <FiBell aria-hidden="true" />
+                        {unreadCount > 0 && <span className={styles.dot} />}
                     </NavLink>
-                    <NavLink to="/tasks/new" className={styles.createBtn}><FiPlus aria-hidden="true" /><span>Create New Task</span></NavLink>
                     <div className={styles.profileMenuWrap} ref={profileRef}>
                         <button
                             type="button"
@@ -229,7 +231,11 @@ export default function AppLayout({ children }) {
     return (
         <InsideLayout.Provider value={true}>
             <ProjectsProvider>
-                <Shell />
+                <TasksProvider>
+                    <NotificationsProvider>
+                        <Shell />
+                    </NotificationsProvider>
+                </TasksProvider>
             </ProjectsProvider>
         </InsideLayout.Provider>
     );

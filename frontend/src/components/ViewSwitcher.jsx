@@ -1,19 +1,26 @@
+import { FiCalendar, FiColumns, FiList } from 'react-icons/fi';
 import styles from './ViewSwitcher.module.css';
 
 const views = [
-    { key: 'list', label: 'List View', href: '/my-tasks', icon: '≡' },
-    { key: 'board', label: 'Board View', href: '/my-tasks/board', icon: '▥' },
-    { key: 'calendar', label: 'Calendar View', href: '/my-tasks/calendar', icon: '▦' },
+    { key: 'list', label: 'List View', icon: FiList },
+    { key: 'board', label: 'Board View', icon: FiColumns },
+    { key: 'calendar', label: 'Calendar View', icon: FiCalendar },
 ];
 
-export default function ViewSwitcher({ active }) {
+export default function ViewSwitcher({ active, onChange }) {
     return (
         <nav className={styles.switcher}>
-            {views.map((v) => (
-                <a key={v.key} href={v.href} className={`${styles.item} ${v.key === active ? styles.active : ''}`}>
-                    <span>{v.icon}</span>
-                    <span className={styles.label}>{v.label}</span>
-                </a>
+            {views.map(({ key, label, icon: Icon }) => (
+                <button
+                    key={key}
+                    type="button"
+                    className={`${styles.item} ${key === active ? styles.active : ''}`}
+                    onClick={() => onChange?.(key)}
+                    aria-pressed={key === active}
+                >
+                    <Icon aria-hidden="true" />
+                    <span className={styles.label}>{label}</span>
+                </button>
             ))}
         </nav>
     );

@@ -278,18 +278,35 @@
     border-radius: 50%;
 }
 
-.tableWrap {
+.tableCard {
     margin-top: 12px;
-    overflow-x: auto;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
 }
 
+.tableWrap {
+    overflow-x: auto;
+}
+
 .table {
     width: 100%;
-    min-width: 560px;
+    min-width: 640px;
+    table-layout: fixed;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12px;
+}
+
+.colProject {
+    width: 180px;
+}
+
+.colPriority {
+    width: 110px;
+}
+
+.colDue {
+    width: 130px;
 }
 
 .table th {
@@ -320,11 +337,17 @@
 }
 
 .taskTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 500;
     color: var(--color-text);
 }
 
 .projectName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--color-text-muted);
 }
 
