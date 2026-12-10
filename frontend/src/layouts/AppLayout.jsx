@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
     FiBell,
@@ -49,6 +49,8 @@ const titles = [
     ['/help', 'Help & Support'],
 ];
 
+const navClass = ({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`;
+
 function Shell() {
     const { projects } = useProjects();
     const { unreadCount } = useNotifications();
@@ -59,19 +61,20 @@ function Shell() {
     const { pathname } = useLocation();
     const navigate = useNavigate();
     const { user, logout } = useAuth();
-    const title = titles.find(([path]) => pathname.startsWith(path))?.[1] ?? '';
-    const navClass = ({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`;
+    const title = useMemo(() => titles.find(([path]) => pathname.startsWith(path))?.[1] ?? '', [pathname]);
 
     const displayName = user?.name || 'User';
     const displayEmail = user?.email || '';
     const initials = user?.initials || (displayName.slice(0, 1).toUpperCase() || 'U');
 
-    const completedCount = projects.filter((project) => project.status === 'Completed').length;
-    const activeCount = projects.length - completedCount;
-    const workspaceCounts = {
-        '/projects': activeCount,
-        '/projects/completed': completedCount,
-    };
+    const workspaceCounts = useMemo(() => {
+        const completedCount = projects.filter((project) => project.status === 'Completed').length;
+        const activeCount = projects.length - completedCount;
+        return {
+            '/projects': activeCount,
+            '/projects/completed': completedCount,
+        };
+    }, [projects]);
 
     // Close the header profile dropdown when clicking outside it.
     useEffect(() => {
@@ -85,20 +88,24 @@ function Shell() {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [profileOpen]);
 
-    const handleLogoutClick = () => {
+    const closeMenu = useCallback(() => setMenuOpen(false), []);
+    const toggleMenu = useCallback(() => setMenuOpen((o) => !o), []);
+    const toggleProfile = useCallback(() => setProfileOpen((o) => !o), []);
+    const closeProfile = useCallback(() => setProfileOpen(false), []);
+    const handleLogoutClick = useCallback(() => {
         setProfileOpen(false);
         setShowLogoutConfirm(true);
-    };
+    }, []);
 
-    const handleLogoutConfirm = () => {
+    const handleLogoutConfirm = useCallback(() => {
         setShowLogoutConfirm(false);
         logout();
         navigate('/login', { replace: true });
-    };
+    }, [logout, navigate]);
 
-    const handleLogoutCancel = () => {
+    const handleLogoutCancel = useCallback(() => {
         setShowLogoutConfirm(false);
-    };
+    }, []);
 
     return (
         <div className={styles.shell}>
@@ -113,7 +120,7 @@ function Shell() {
                     <span className={styles.chev}><FiChevronDown aria-hidden="true" /></span>
                 </button>
 
-                <nav className={styles.nav} onClick={() => setMenuOpen(false)}>
+                <nav className={styles.nav} onClick={closeMenu}>
                     <p className={styles.sectionLabel}>Main Menu</p>
                     {mainMenu.map(({ to, label, icon: Icon }) => (
                         <NavLink key={label} to={to} className={navClass}>
@@ -141,11 +148,11 @@ function Shell() {
                 </div>
             </aside>
 
-            {menuOpen && <div className={styles.overlay} onClick={() => setMenuOpen(false)} />}
+            {menuOpen && <div className={styles.overlay} onClick={closeMenu} />}
 
             <header className={styles.topbar}>
                 <div className={styles.topLeft}>
-                    <button type="button" className={styles.menuBtn} onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu"><FiMenu aria-hidden="true" /></button>
+                    <button type="button" className={styles.menuBtn} onClick={toggleMenu} aria-label="Toggle menu"><FiMenu aria-hidden="true" /></button>
                     <div className={styles.title}>{title}</div>
                 </div>
                 <div className={styles.topRight}>
@@ -165,7 +172,7 @@ function Shell() {
                             aria-label="Open profile menu"
                             aria-haspopup="menu"
                             aria-expanded={profileOpen}
-                            onClick={() => setProfileOpen((o) => !o)}
+                            onClick={toggleProfile}
                         >
                             {initials}
                         </button>
@@ -183,7 +190,7 @@ function Shell() {
                                     to="/settings"
                                     className={styles.profileDropdownItem}
                                     role="menuitem"
-                                    onClick={() => setProfileOpen(false)}
+                                    onClick={closeProfile}
                                 >
                                     <span className={styles.profileDropdownIcon}><FiUser aria-hidden="true" /></span>
                                     <span>Profile</span>
@@ -225,7 +232,7 @@ function Shell() {
     );
 }
 
-export default function AppLayout({ children }) {
+function AppLayout({ children }) {
     const inside = useContext(InsideLayout);
     if (inside) return children ?? null;
     return (
@@ -240,3 +247,5 @@ export default function AppLayout({ children }) {
         </InsideLayout.Provider>
     );
 }
+
+export default memo(AppLayout);

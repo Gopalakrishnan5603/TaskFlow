@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiPlus } from 'react-icons/fi';
 import Badge, { priorityVariant, statusVariant } from '../../components/Badge';
@@ -35,7 +35,9 @@ export default function MyTasks({ createOnMount = false }) {
     // Track the view locally so switching tabs never remounts or reloads the page.
     const [viewState, setViewState] = useState({ path: pathname, view: viewFromPath(pathname) });
     const view = viewState.path === pathname ? viewState.view : viewFromPath(pathname);
-    const handleViewChange = (nextView) => setViewState({ path: pathname, view: nextView });
+    const handleViewChange = useCallback((nextView) => {
+        setViewState({ path: pathname, view: nextView });
+    }, [pathname]);
 
     const [formState, setFormState] = useState({ open: createOnMount, task: null });
     const [detailTask, setDetailTask] = useState(null);
@@ -43,34 +45,34 @@ export default function MyTasks({ createOnMount = false }) {
     const [deleting, setDeleting] = useState(false);
     const [reloadError, setReloadError] = useState('');
 
-    const canManage = (task) => {
+    const canManage = useCallback((task) => {
         if (!task || !user) return false;
         return (
             idOf(task.owner) === idOf(user) ||
             idOf(task.project?.owner) === idOf(user)
         );
-    };
+    }, [user]);
 
-    const closeForm = () => {
+    const closeForm = useCallback(() => {
         setFormState({ open: false, task: null });
         if (createOnMount) navigate('/my-tasks', { replace: true });
-    };
+    }, [createOnMount, navigate]);
 
-    const reload = async () => {
+    const reload = useCallback(async () => {
         setReloadError('');
         try {
             await refresh();
         } catch (err) {
             setReloadError(err.message || 'Unable to load tasks.');
         }
-    };
+    }, [refresh]);
 
-    const handleSaved = async () => {
+    const handleSaved = useCallback(async () => {
         await reload();
         if (createOnMount) navigate('/my-tasks', { replace: true });
-    };
+    }, [reload, createOnMount, navigate]);
 
-    const handleStatusChange = async (task, status) => {
+    const handleStatusChange = useCallback(async (task, status) => {
         setTasks((prev) => prev.map((item) => (item._id === task._id ? { ...item, status } : item)));
         try {
             const res = await apiPatch(`/tasks/${task._id}/status`, { status });
@@ -79,9 +81,9 @@ export default function MyTasks({ createOnMount = false }) {
             showToast(err.message || 'Unable to update the task.', { type: 'error' });
             reload();
         }
-    };
+    }, [setTasks, showToast, reload]);
 
-    const handleDelete = async () => {
+    const handleDelete = useCallback(async () => {
         if (!deleteTarget) return;
         setDeleting(true);
         try {
@@ -94,13 +96,20 @@ export default function MyTasks({ createOnMount = false }) {
         } finally {
             setDeleting(false);
         }
-    };
+    }, [deleteTarget, showToast, reload]);
 
-    const openCreate = () => setFormState({ open: true, task: null });
-    const openEdit = (task) => setFormState({ open: true, task });
-    const openDelete = (task) => setDeleteTarget(task);
+    const openCreate = useCallback(() => setFormState({ open: true, task: null }), []);
+    const openEdit = useCallback((task) => setFormState({ open: true, task }), []);
+    const openDelete = useCallback((task) => setDeleteTarget(task), []);
+    const closeDetail = useCallback(() => setDetailTask(null), []);
+    const cancelDelete = useCallback(() => setDeleteTarget(null), []);
+    const editFromDetail = useCallback(() => {
+        setFormState({ open: true, task: detailTask });
+        setDetailTask(null);
+    }, [detailTask]);
 
     const displayError = reloadError || error;
+    const detailCanManage = useMemo(() => (detailTask ? canManage(detailTask) : false), [detailTask, canManage]);
 
     return (
         <>
@@ -117,7 +126,7 @@ export default function MyTasks({ createOnMount = false }) {
                 </div>
             </header>
 
-            {loading && <p className={styles.state}>Loading tasks…</p>}
+            {loading && <p className={styles.state}>Loading tasks...</p>}
 
             {!loading && displayError && (
                 <div className={styles.stateCard}>
@@ -158,20 +167,17 @@ export default function MyTasks({ createOnMount = false }) {
             {detailTask && (
                 <Modal
                     title={detailTask.title}
-                    onClose={() => setDetailTask(null)}
+                    onClose={closeDetail}
                     footer={
                         <>
-                            <button type="button" className={`${btn.btn} ${btn.ghost}`} onClick={() => setDetailTask(null)}>
+                            <button type="button" className={`${btn.btn} ${btn.ghost}`} onClick={closeDetail}>
                                 Close
                             </button>
-                            {canManage(detailTask) && (
+                            {detailCanManage && (
                                 <button
                                     type="button"
                                     className={`${btn.btn} ${btn.primary}`}
-                                    onClick={() => {
-                                        setDetailTask(null);
-                                        openEdit(detailTask);
-                                    }}
+                                    onClick={editFromDetail}
                                 >
                                     Edit Task
                                 </button>
@@ -182,7 +188,7 @@ export default function MyTasks({ createOnMount = false }) {
                     <div className={styles.detailGrid}>
                         <div>
                             <span className={styles.detailLabel}>Project</span>
-                            <strong>{detailTask.project?.name || '—'}</strong>
+                            <strong>{detailTask.project?.name || '-'}</strong>
                         </div>
                         <div>
                             <span className={styles.detailLabel}>Assignee</span>
@@ -198,11 +204,11 @@ export default function MyTasks({ createOnMount = false }) {
                         </div>
                         <div>
                             <span className={styles.detailLabel}>Due date</span>
-                            <strong>{formatApiDate(detailTask.dueDate) || '—'}</strong>
+                            <strong>{formatApiDate(detailTask.dueDate) || '-'}</strong>
                         </div>
                         <div>
                             <span className={styles.detailLabel}>Created</span>
-                            <strong>{formatApiDate(detailTask.createdAt) || '—'}</strong>
+                            <strong>{formatApiDate(detailTask.createdAt) || '-'}</strong>
                         </div>
                     </div>
                     <p className={styles.detailDescription}>
@@ -214,10 +220,10 @@ export default function MyTasks({ createOnMount = false }) {
             {deleteTarget && (
                 <ConfirmDialog
                     title="Delete task?"
-                    message={`Are you sure you want to delete “${deleteTarget.title}”?`}
+                    message={`Are you sure you want to delete "${deleteTarget.title}"?`}
                     confirmLabel="Delete"
                     onConfirm={handleDelete}
-                    onCancel={() => setDeleteTarget(null)}
+                    onCancel={cancelDelete}
                     busy={deleting}
                     danger
                 />

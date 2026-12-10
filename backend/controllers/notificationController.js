@@ -6,11 +6,14 @@ const USER_PUBLIC_FIELDS = 'name email';
 const PROJECT_PUBLIC_FIELDS = 'name status';
 const TASK_PUBLIC_FIELDS = 'title status';
 
-const populateNotification = (query) =>
-  query
-    .populate('actor', USER_PUBLIC_FIELDS)
-    .populate('project', PROJECT_PUBLIC_FIELDS)
-    .populate('task', TASK_PUBLIC_FIELDS);
+const notificationPopulation = [
+  { path: 'actor', select: USER_PUBLIC_FIELDS },
+  { path: 'project', select: PROJECT_PUBLIC_FIELDS },
+  { path: 'task', select: TASK_PUBLIC_FIELDS },
+];
+
+const populateNotificationQuery = (query) => query.populate(notificationPopulation);
+const populateNotificationDoc = (doc) => doc.populate(notificationPopulation);
 
 const unreadCountFor = (userId) =>
   Notification.countDocuments({ recipient: userId, read: false });
@@ -31,8 +34,11 @@ const getNotifications = asyncHandler(async (req, res) => {
     : 50;
 
   const [notifications, unreadCount] = await Promise.all([
-    populateNotification(
-      Notification.find(filter).sort({ createdAt: -1 }).limit(limit)
+    populateNotificationQuery(
+      Notification.find(filter)
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean()
     ),
     unreadCountFor(req.user._id),
   ]);
@@ -70,12 +76,10 @@ const markNotificationRead = asyncHandler(async (req, res) => {
     await notification.save();
   }
 
-  const [populated, unreadCount] = await Promise.all([
-    populateNotification(Notification.findById(notification._id)),
-    unreadCountFor(req.user._id),
-  ]);
+  await populateNotificationDoc(notification);
+  const unreadCount = await unreadCountFor(req.user._id);
 
-  res.json({ success: true, unreadCount, data: populated });
+  res.json({ success: true, unreadCount, data: notification });
 });
 
 // @desc   Mark every notification as read

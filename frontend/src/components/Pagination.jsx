@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import styles from './Pagination.module.css';
 
@@ -19,7 +20,7 @@ const buildPages = (page, pageCount) => {
     return pages;
 };
 
-export default function Pagination({
+function Pagination({
     page,
     pageCount,
     total,
@@ -27,16 +28,17 @@ export default function Pagination({
     onPageChange,
     itemLabel = 'items',
 }) {
+    const pages = useMemo(() => buildPages(page, pageCount), [page, pageCount]);
+
     if (pageCount <= 1) return null;
 
     const first = (page - 1) * pageSize + 1;
     const last = Math.min(page * pageSize, total);
-    const pages = buildPages(page, pageCount);
 
     return (
         <nav className={styles.wrap} aria-label={`${itemLabel} pagination`}>
             <span className={styles.info}>
-                Showing {first}–{last} of {total} {itemLabel}
+                Showing {first}-{last} of {total} {itemLabel}
             </span>
             <div className={styles.controls}>
                 <button
@@ -62,7 +64,7 @@ export default function Pagination({
                         </button>
                     ) : (
                         <span key={entry} className={styles.ellipsis} aria-hidden="true">
-                            …
+                            ...
                         </span>
                     )
                 )}
@@ -79,3 +81,5 @@ export default function Pagination({
         </nav>
     );
 }
+
+export default memo(Pagination);

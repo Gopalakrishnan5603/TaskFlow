@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPatch, apiPost, clearToken, getToken, setToken } from '../utils/api';
 
 const AuthContext = createContext(null);
@@ -24,36 +24,36 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (credentials) => {
+  const login = useCallback(async (credentials) => {
     const res = await apiPost('/auth/login', credentials);
     setToken(res.data.token);
     setUser(res.data.user);
     return res.data.user;
-  };
+  }, []);
 
   // Registration does not sign the user in: they must log in explicitly.
-  const register = async (payload) => apiPost('/auth/register', payload);
+  const register = useCallback(async (payload) => apiPost('/auth/register', payload), []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearToken();
     setUser(null);
-  };
+  }, []);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     const res = await apiGet('/auth/me');
     setUser(res.data);
     return res.data;
-  };
+  }, []);
 
-  const updateProfile = async (payload) => {
+  const updateProfile = useCallback(async (payload) => {
     const res = await apiPatch('/auth/me', payload);
     setUser(res.data);
     return res.data;
-  };
+  }, []);
 
   const value = useMemo(
     () => ({ user, loading, isAuthenticated: !!user, login, register, logout, refreshUser, updateProfile }),
-    [user, loading]
+    [user, loading, login, register, logout, refreshUser, updateProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

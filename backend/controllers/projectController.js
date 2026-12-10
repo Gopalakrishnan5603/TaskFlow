@@ -8,10 +8,15 @@ const { notifyUsers } = require('../utils/notify');
 // Fields safe to expose for related users.
 const USER_PUBLIC_FIELDS = 'name email';
 
-const populateProject = (query) =>
-  query
-    .populate('owner', USER_PUBLIC_FIELDS)
-    .populate('members', USER_PUBLIC_FIELDS);
+const projectPopulation = [
+  { path: 'owner', select: USER_PUBLIC_FIELDS },
+  { path: 'members', select: USER_PUBLIC_FIELDS },
+];
+
+const populateProjectQuery = (query) =>
+  query.populate(projectPopulation);
+
+const populateProjectDoc = (doc) => doc.populate(projectPopulation);
 
 const idOf = (value) => String(value?._id ?? value);
 
@@ -20,7 +25,7 @@ const isOwner = (project, userId) => idOf(project.owner) === String(userId);
 // Members are stored as ObjectIds, but may be populated on read.
 const isMember = (project, userId) =>
   isOwner(project, userId) ||
-  project.members.some((member) => idOf(member) === String(userId));
+  (project.members || []).some((member) => idOf(member) === String(userId));
 
 // Accepts a single id or an array of ids and returns unique string ids.
 const parseMemberIds = (value) => {
@@ -67,8 +72,12 @@ const notifyMembersAdded = async (project, memberIds, actor) => {
 };
 
 // Loads a project the requester can see, or responds 404.
-const findAccessibleProject = async (id, userId) => {
-  const project = await Project.findById(id);
+const findAccessibleProject = async (id, userId, { lean = false } = {}) => {
+  if (!mongoose.isValidObjectId(id)) return null;
+
+  let query = Project.findById(id);
+  if (lean) query = query.lean();
+  const project = await query;
   if (!project || !isMember(project, userId)) return null;
   return project;
 };
@@ -105,13 +114,16 @@ const createProject = asyncHandler(async (req, res) => {
     members: memberIds,
   });
 
-  const populated = await populateProject(Project.findById(project._id));
+  await populateProjectDoc(project);
 
   if (memberIds.length) {
-    await notifyMembersAdded(project, memberIds, req.user);
+    // Do not block the response on notification side effects.
+    notifyMembersAdded(project, memberIds, req.user).catch((err) => {
+      console.error('Unable to notify project members:', err.message);
+    });
   }
 
-  res.status(201).json({ success: true, data: populated });
+  res.status(201).json({ success: true, data: project });
 });
 
 // @desc   Get all projects the user owns or belongs to
@@ -123,8 +135,10 @@ const getProjects = asyncHandler(async (req, res) => {
   };
   if (req.query.status) filter.status = req.query.status;
 
-  const projects = await populateProject(
-    Project.find(filter).sort({ updatedAt: -1 })
+  const projects = await populateProjectQuery(
+    Project.find(filter)
+      .sort({ updatedAt: -1 })
+      .lean()
   );
 
   res.json({ success: true, count: projects.length, data: projects });
@@ -134,15 +148,18 @@ const getProjects = asyncHandler(async (req, res) => {
 // @route  GET /api/projects/:id
 // @access Private (owner or member)
 const getProject = asyncHandler(async (req, res) => {
-  const project = await findAccessibleProject(req.params.id, req.user._id);
-  if (!project) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(404);
     throw new Error('Project not found');
   }
 
-  const populated = await populateProject(Project.findById(project._id));
+  const project = await populateProjectQuery(Project.findById(req.params.id).lean());
+  if (!project || !isMember(project, req.user._id)) {
+    res.status(404);
+    throw new Error('Project not found');
+  }
 
-  res.json({ success: true, data: populated });
+  res.json({ success: true, data: project });
 });
 
 // @desc   Update a project
@@ -184,11 +201,13 @@ const updateProject = asyncHandler(async (req, res) => {
 
   await project.save();
   if (addedMemberIds.length) {
-    await notifyMembersAdded(project, addedMemberIds, req.user);
+    notifyMembersAdded(project, addedMemberIds, req.user).catch((err) => {
+      console.error('Unable to notify project members:', err.message);
+    });
   }
-  const populated = await populateProject(Project.findById(project._id));
+  await populateProjectDoc(project);
 
-  res.json({ success: true, data: populated });
+  res.json({ success: true, data: project });
 });
 
 // @desc   Delete a project and its tasks
@@ -247,15 +266,17 @@ const addProjectMembers = asyncHandler(async (req, res) => {
   await Project.findByIdAndUpdate(
     project._id,
     { $addToSet: { members: { $each: memberIds } } },
-    { new: true, runValidators: true }
+    { new: false, runValidators: true }
   );
 
   const addedMemberIds = memberIds.filter((id) => !previousMembers.has(String(id)));
   if (addedMemberIds.length) {
-    await notifyMembersAdded(project, addedMemberIds, req.user);
+    notifyMembersAdded(project, addedMemberIds, req.user).catch((err) => {
+      console.error('Unable to notify project members:', err.message);
+    });
   }
 
-  const populated = await populateProject(Project.findById(project._id));
+  const populated = await populateProjectQuery(Project.findById(project._id).lean());
 
   res.json({ success: true, data: populated });
 });

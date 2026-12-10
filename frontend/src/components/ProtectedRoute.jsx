@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function ProtectedRoute() {
+function ProtectedRoute() {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
@@ -19,3 +20,5 @@ export default function ProtectedRoute() {
 
   return <Outlet />;
 }
+
+export default memo(ProtectedRoute);

@@ -11,11 +11,14 @@ const PROJECT_PUBLIC_FIELDS = 'name status owner members dueDate deadline';
 const TASK_STATUSES = ['To Do', 'In Progress', 'Completed'];
 const PRIORITIES = ['Low', 'Medium', 'High'];
 
-const populateTask = (query) =>
-  query
-    .populate('project', PROJECT_PUBLIC_FIELDS)
-    .populate('owner', USER_PUBLIC_FIELDS)
-    .populate('assignee', USER_PUBLIC_FIELDS);
+const taskPopulation = [
+  { path: 'project', select: PROJECT_PUBLIC_FIELDS },
+  { path: 'owner', select: USER_PUBLIC_FIELDS },
+  { path: 'assignee', select: USER_PUBLIC_FIELDS },
+];
+
+const populateTaskQuery = (query) => query.populate(taskPopulation);
+const populateTaskDoc = (doc) => doc.populate(taskPopulation);
 
 const idOf = (value) => String(value?._id ?? value);
 
@@ -25,13 +28,15 @@ const isProjectOwner = (project, userId) => idOf(project.owner) === String(userI
 
 const isProjectMember = (project, userId) =>
   isProjectOwner(project, userId) ||
-  project.members.some((member) => idOf(member) === String(userId));
+  (project.members || []).some((member) => idOf(member) === String(userId));
 
 // Projects the user can see (owns or belongs to).
 const visibleProjectIds = async (userId) => {
   const projects = await Project.find({
     $or: [{ owner: userId }, { members: userId }],
-  }).select('_id');
+  })
+    .select('_id')
+    .lean();
   return projects.map((project) => project._id);
 };
 
@@ -185,12 +190,14 @@ const createTask = asyncHandler(async (req, res) => {
   });
 
   if (task.assignee) {
-    await notifyTaskAssigned(task, project, req.user);
+    notifyTaskAssigned(task, project, req.user).catch((err) => {
+      console.error('Unable to notify task assignee:', err.message);
+    });
   }
 
-  const populated = await populateTask(Task.findById(task._id));
+  await populateTaskDoc(task);
 
-  res.status(201).json({ success: true, data: populated });
+  res.status(201).json({ success: true, data: task });
 });
 
 // @desc   Get tasks (by project, by assignee, or everything the user can see)
@@ -264,8 +271,10 @@ const listTasks = async (req, res, query) => {
     ];
   }
 
-  const tasks = await populateTask(
-    Task.find(filter).sort({ dueDate: 1, createdAt: -1 })
+  const tasks = await populateTaskQuery(
+    Task.find(filter)
+      .sort({ dueDate: 1, createdAt: -1 })
+      .lean()
   );
 
   res.json({ success: true, count: tasks.length, data: tasks });
@@ -285,7 +294,7 @@ const getProjectTasks = asyncHandler((req, res) =>
 // @access Private (project member or assignee)
 const getTask = asyncHandler(async (req, res) => {
   const { task } = await loadTaskForUser(req.params.id, req.user._id, res);
-  const populated = await populateTask(Task.findById(task._id));
+  const populated = await populateTaskQuery(Task.findById(task._id).lean());
 
   res.json({ success: true, data: populated });
 });
@@ -358,15 +367,19 @@ const updateTask = asyncHandler(async (req, res) => {
 
   const currentAssignee = task.assignee ? idOf(task.assignee) : null;
   if (currentAssignee && currentAssignee !== previousAssignee) {
-    await notifyTaskAssigned(task, project, req.user);
+    notifyTaskAssigned(task, project, req.user).catch((err) => {
+      console.error('Unable to notify task assignee:', err.message);
+    });
   }
   if (task.status !== previousStatus) {
-    await notifyTaskStatusChanged(task, project, previousStatus, req.user);
+    notifyTaskStatusChanged(task, project, previousStatus, req.user).catch((err) => {
+      console.error('Unable to notify task status change:', err.message);
+    });
   }
 
-  const populated = await populateTask(Task.findById(task._id));
+  await populateTaskDoc(task);
 
-  res.json({ success: true, data: populated });
+  res.json({ success: true, data: task });
 });
 
 // @desc   Update only a task status
@@ -394,12 +407,14 @@ const updateTaskStatus = asyncHandler(async (req, res) => {
   await task.save();
 
   if (task.status !== previousStatus) {
-    await notifyTaskStatusChanged(task, project, previousStatus, req.user);
+    notifyTaskStatusChanged(task, project, previousStatus, req.user).catch((err) => {
+      console.error('Unable to notify task status change:', err.message);
+    });
   }
 
-  const populated = await populateTask(Task.findById(task._id));
+  await populateTaskDoc(task);
 
-  res.json({ success: true, data: populated });
+  res.json({ success: true, data: task });
 });
 
 // @desc   Delete a task

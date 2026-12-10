@@ -18,7 +18,8 @@ const getUsers = asyncHandler(async (req, res) => {
   const users = await User.find(filter)
     .select('name email')
     .sort({ name: 1 })
-    .limit(50);
+    .limit(50)
+    .lean();
 
   res.json({ success: true, count: users.length, data: users });
 });

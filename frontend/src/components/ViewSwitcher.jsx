@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { FiCalendar, FiColumns, FiList } from 'react-icons/fi';
 import styles from './ViewSwitcher.module.css';
 
@@ -7,7 +8,7 @@ const views = [
     { key: 'calendar', label: 'Calendar View', icon: FiCalendar },
 ];
 
-export default function ViewSwitcher({ active, onChange }) {
+function ViewSwitcher({ active, onChange }) {
     return (
         <nav className={styles.switcher}>
             {views.map(({ key, label, icon: Icon }) => (
@@ -25,3 +26,5 @@ export default function ViewSwitcher({ active, onChange }) {
         </nav>
     );
 }
+
+export default memo(ViewSwitcher);
